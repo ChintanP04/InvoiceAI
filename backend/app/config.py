@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 from pathlib import Path
 from typing import List
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -7,6 +8,9 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+IS_VERCEL = bool(os.environ.get("VERCEL"))
+_DEFAULT_DATA_DIR = Path("/tmp") if IS_VERCEL else (PROJECT_ROOT / "data")
+_DEFAULT_STORAGE_DIR = Path("/tmp/storage") if IS_VERCEL else (PROJECT_ROOT / "storage")
 
 
 class Settings(BaseSettings):
@@ -23,8 +27,8 @@ class Settings(BaseSettings):
     cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
 
     # Storage & Database
-    database_url: str = f"sqlite:///{(PROJECT_ROOT / 'data' / 'invoiceflow.db').as_posix()}"
-    storage_dir: str = str(PROJECT_ROOT / "storage")
+    database_url: str = f"sqlite:///{(_DEFAULT_DATA_DIR / 'invoiceflow.db').as_posix()}"
+    storage_dir: str = str(_DEFAULT_STORAGE_DIR)
     upload_max_mb: int = 15
 
     # LLM Provider
