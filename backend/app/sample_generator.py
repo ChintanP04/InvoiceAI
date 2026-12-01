@@ -105,6 +105,45 @@ SAMPLE_SPECS: List[SampleSpec] = [
             "Demonstrates split-PO billing support",
         ],
     ),
+    SampleSpec(
+        key="arithmetic_mismatch",
+        title="Northstar — Arithmetic & Total Mismatch",
+        scenario="Arithmetic Error",
+        expected_decision="REVIEW_REQUIRED",
+        filename="invoice_arithmetic_mismatch.pdf",
+        description="Line items ($3,900.00) + tax ($312.00) equal $4,212.00, but the printed invoice total is $4,500.00 ($288.00 discrepancy).",
+        highlights=[
+            "Subtotal + tax ($4,212.00) != printed total ($4,500.00)",
+            "Exceeds arithmetic tolerance ($0.05)",
+            "Flagged for REVIEW_REQUIRED before payment",
+        ],
+    ),
+    SampleSpec(
+        key="unknown_vendor",
+        title="Summit Peak Consulting — Unregistered Vendor",
+        scenario="Unknown Vendor",
+        expected_decision="REVIEW_REQUIRED",
+        filename="invoice_unknown_vendor.pdf",
+        description="Invoice from 'Summit Peak Consulting LLC', which is not present in the approved Vendor Master.",
+        highlights=[
+            "Vendor not found in approved Vendor Master",
+            "PO-2026-1001 belongs to a different vendor",
+            "Escalated to REVIEW_REQUIRED for vendor onboarding",
+        ],
+    ),
+    SampleSpec(
+        key="hard_reject_overage",
+        title="Vanguard Security — Extreme Over-Billing (+40%)",
+        scenario="Hard Reject Overage",
+        expected_decision="REJECTED",
+        filename="invoice_hard_reject_vanguard.pdf",
+        description="Invoice for $7,560.00 against PO-2026-1004 ($5,400.00 remaining) — +40.0% overage exceeds the 25% hard-reject threshold.",
+        highlights=[
+            "+40.0% over PO-2026-1004 remaining balance",
+            "Exceeds 25.0% hard-reject overage policy",
+            "Automatically REJECTED without manual review",
+        ],
+    ),
 ]
 
 
@@ -415,5 +454,79 @@ def ensure_sample_pdfs() -> Dict[str, Path]:
         )
     )
     generated["split_po_tranche2"] = p6
+
+    # 7. Arithmetic mismatch
+    p7 = out_dir / "invoice_arithmetic_mismatch.pdf"
+    p7.write_bytes(
+        _draw_invoice_pdf_bytes(
+            vendor_name="Northstar Office Supplies Inc.",
+            vendor_address="450 Market Street, Suite 300, San Francisco, CA 94105",
+            vendor_tax_id="US-EIN-84-2910482",
+            invoice_number="INV-2026-0955",
+            invoice_date="2026-11-25",
+            due_date="2026-12-25",
+            po_number="PO-2026-1001",
+            currency="USD",
+            line_items=[
+                ("NS-ERG-CHR-01", "Ergonomic Mesh Task Chair", 6, 450.00, 2700.00),
+                ("NS-DSK-STD-02", "Standing Desk Converter", 4, 300.00, 1200.00),
+            ],
+            subtotal=3900.00,
+            tax_rate_label="8.0%",
+            tax_amount=312.00,
+            total_amount=4500.00,
+            notes="Note: Printed total ($4,500.00) does not match subtotal + tax ($4,212.00).",
+        )
+    )
+    generated["arithmetic_mismatch"] = p7
+
+    # 8. Unknown vendor
+    p8 = out_dir / "invoice_unknown_vendor.pdf"
+    p8.write_bytes(
+        _draw_invoice_pdf_bytes(
+            vendor_name="Summit Peak Consulting LLC",
+            vendor_address="880 Alpine Way, Boulder, CO 80302",
+            vendor_tax_id="US-EIN-77-9031124",
+            invoice_number="INV-2026-0772",
+            invoice_date="2026-11-26",
+            due_date="2026-12-26",
+            po_number="PO-2026-1001",
+            currency="USD",
+            line_items=[
+                ("SPC-ADV-01", "Procurement Advisory Retainer", 1, 1000.00, 1000.00),
+            ],
+            subtotal=1000.00,
+            tax_rate_label="8.0%",
+            tax_amount=80.00,
+            total_amount=1080.00,
+            notes="New vendor — not yet onboarded in Vendor Master.",
+        )
+    )
+    generated["unknown_vendor"] = p8
+
+    # 9. Hard reject overage (+40%)
+    p9 = out_dir / "invoice_hard_reject_vanguard.pdf"
+    p9.write_bytes(
+        _draw_invoice_pdf_bytes(
+            vendor_name="Vanguard Security Systems",
+            vendor_address="900 Perimeter Way, Austin, TX 78701",
+            vendor_tax_id="US-EIN-73-5521094",
+            invoice_number="INV-2026-0988",
+            invoice_date="2026-11-27",
+            due_date="2026-12-27",
+            po_number="PO-2026-1004",
+            currency="USD",
+            line_items=[
+                ("VGS-CAM-4K", "4K PoE Dome Security Camera", 14, 450.00, 6300.00),
+                ("VGS-NVR-16", "16-Channel Network Video Recorder", 1, 700.00, 700.00),
+            ],
+            subtotal=7000.00,
+            tax_rate_label="8.0%",
+            tax_amount=560.00,
+            total_amount=7560.00,
+            notes="Includes +40% unapproved quantity expansion beyond PO-2026-1004.",
+        )
+    )
+    generated["hard_reject_overage"] = p9
 
     return generated
