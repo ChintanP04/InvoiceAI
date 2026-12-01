@@ -1,0 +1,8 @@
+.venv
+**/.venv
+**/__pycache__
+**/*.pyc
+backend/tests
+storage
+node_modules
+frontend/node_modules
