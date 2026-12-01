@@ -1,0 +1,37 @@
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+env/
+.python-version
+
+# Node
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Databases and runtime data
+*.db
+*.db-shm
+*.db-wal
+data/
+
+# Uploaded and generated files
+storage/uploads/
+storage/samples/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
