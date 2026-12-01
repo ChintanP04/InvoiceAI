@@ -12,21 +12,17 @@ class Base(DeclarativeBase):
 
 
 def _build_engine():
-    db_url = settings.database_url
-    if db_url.startswith("postgres://"):
-        db_url = db_url.replace("postgres://", "postgresql://", 1)
-
     connect_args = {}
-    if db_url.startswith("sqlite"):
+    if settings.database_url.startswith("sqlite"):
         connect_args = {"check_same_thread": False, "timeout": 30}
 
     eng = create_engine(
-        db_url,
+        settings.database_url,
         connect_args=connect_args,
         pool_pre_ping=True,
     )
 
-    if db_url.startswith("sqlite"):
+    if settings.database_url.startswith("sqlite"):
         @event.listens_for(eng, "connect")
         def _set_sqlite_pragmas(dbapi_connection, connection_record):
             cursor = dbapi_connection.cursor()

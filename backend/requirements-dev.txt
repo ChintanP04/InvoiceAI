@@ -1,3 +1,0 @@
--r requirements.txt
-rapidocr-onnxruntime>=1.4.0
-pytest>=8.3.0
